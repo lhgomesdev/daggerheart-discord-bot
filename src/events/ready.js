@@ -1,5 +1,3 @@
-// events/ready.js
-
 module.exports = {
     name: 'ready',
     once: true,

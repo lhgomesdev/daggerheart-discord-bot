@@ -11,7 +11,7 @@
 
 -   **/dh**: Rola os dados de dualidade (Esperança e Medo) de Daggerheart, com suporte a modificadores e tratando empates como rolagens críticas.
 -   **/rolar**: Um rolador de dados universal que suporta o formato padrão `XdY` (ex: `2d6`, `1d20`) e modificadores. Ideal para rolagens de dano e outros testes.
--   **/fear**: Um rastreador para o nível de "Medo" da mesa. O valor é salvo e persiste mesmo que o bot seja reiniciado.
+-   **/fear**: Um rastreador para o nível de "Medo" da mesa (de 0 a 12, como nas regras). O valor é salvo e persiste mesmo que o bot seja reiniciado.
 -   **/ficha**: Um sistema de ficha de personagem simples onde jogadores podem definir e consultar seus status (HP, Shield, Stress, Hope). Mestres podem editar a ficha de outros jogadores.
 -   **/inimigo**: Um gerenciador de encontros completo para o Mestre. Permite adicionar, editar, remover e listar inimigos em combate. Cada inimigo recebe um ID único, permitindo nomes duplicados (ex: vários "Goblins"). O sistema de **autocompletar inteligente** facilita a seleção de alvos para edição ou remoção.
 

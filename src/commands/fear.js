@@ -1,14 +1,11 @@
-// commands/fear.js
-
 const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
 const { readData, writeData } = require('../utils/database.js');
+const { clampFear, FEAR_MAX } = require('../utils/dice.js');
 
-const skullImages = [
-    'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Noto_Emoji_v2.034_1f480.svg/1200px-Noto_Emoji_v2.034_1f480.svg.png',
-    'https://i.redd.it/vqljhrcu0kie1.png',
-    'https://png.pngtree.com/png-vector/20240127/ourmid/pngtree-skull-face-emoji-png-image_11500211.png'
-];
+const SKULL_IMAGE = 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Noto_Emoji_v2.034_1f480.svg/240px-Noto_Emoji_v2.034_1f480.svg.png';
 
+const valueOption = (description, min = 1) => option =>
+    option.setName('valor').setDescription(description).setRequired(true).setMinValue(min).setMaxValue(FEAR_MAX);
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -22,61 +19,44 @@ module.exports = {
             subcommand
                 .setName('adicionar')
                 .setDescription('Adiciona um valor ao Medo.')
-                .addIntegerOption(option => option.setName('valor').setDescription('Quanto Medo adicionar').setRequired(true)))
+                .addIntegerOption(valueOption('Quanto Medo adicionar')))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('remover')
                 .setDescription('Remove um valor do Medo.')
-                .addIntegerOption(option => option.setName('valor').setDescription('Quanto Medo remover').setRequired(true)))
+                .addIntegerOption(valueOption('Quanto Medo remover')))
         .addSubcommand(subcommand =>
             subcommand
                 .setName('definir')
-                .setDescription('Define o Medo para um valor específico.')
-                .addIntegerOption(option => option.setName('valor').setDescription('O novo valor do Medo').setRequired(true))),
+                .setDescription(`Define o Medo para um valor específico (0 a ${FEAR_MAX}).`)
+                .addIntegerOption(valueOption('O novo valor do Medo', 0))),
+
     async execute(interaction) {
         const db = readData();
         const guildId = interaction.guildId;
 
-        if (!db[guildId]) {
-            db[guildId] = {
-                serverData: { fear: 0 },
-                users: {}
-            };
-        }
-        if (!db[guildId].serverData) {
-            db[guildId].serverData = { fear: 0 };
-        }
-
+        db[guildId] ??= { serverData: { fear: 0 }, users: {} };
+        db[guildId].serverData ??= { fear: 0 };
 
         const subcommand = interaction.options.getSubcommand();
         const valor = interaction.options.getInteger('valor');
         let currentFear = db[guildId].serverData.fear || 0;
 
-        if (subcommand === 'adicionar') {
-            currentFear += valor;
-        } else if (subcommand === 'remover') {
-            currentFear -= valor;
-        } else if (subcommand === 'definir') {
-            currentFear = valor;
-        }
-        
-        if (currentFear < 0) {
-            currentFear = 0;
-        }
+        if (subcommand === 'adicionar') currentFear += valor;
+        else if (subcommand === 'remover') currentFear -= valor;
+        else if (subcommand === 'definir') currentFear = valor;
 
+        currentFear = clampFear(currentFear);
         db[guildId].serverData.fear = currentFear;
         writeData(db);
 
-        const randomIndex = Math.floor(Math.random() * skullImages.length);
-        const randomImage = skullImages[randomIndex];
-
         const embed = new EmbedBuilder()
-            .setColor('Random')
+            .setColor('#ae42ed')
             .setTitle('🔥 Rastreador de Medo da Mesa')
-            .setDescription(`O nível atual de Medo é: **${currentFear}**`)
-            .setThumbnail(randomImage)
+            .setDescription(`O nível atual de Medo é: **${currentFear}** / ${FEAR_MAX}`)
+            .setThumbnail(SKULL_IMAGE)
             .setTimestamp();
-        
+
         await interaction.reply({ embeds: [embed] });
     },
 };

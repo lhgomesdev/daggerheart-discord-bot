@@ -1,5 +1,3 @@
-// deploy.js
-
 require('dotenv').config();
 const { REST, Routes } = require('discord.js');
 const { CLIENT_ID: clientId, GUILD_ID: guildId, DISCORD_TOKEN: token } = process.env;

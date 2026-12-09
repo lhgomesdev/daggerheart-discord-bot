@@ -1,6 +1,5 @@
-// commands/rolada.js
-
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+const { parseDice, roll, formatModifier } = require('../utils/dice.js');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -16,42 +15,25 @@ module.exports = {
                 .setRequired(false)),
 
     async execute(interaction) {
-        const diceString = interaction.options.getString('dados').toLowerCase();
+        const diceString = interaction.options.getString('dados');
         const modifier = interaction.options.getInteger('modificador') ?? 0;
 
-        const parts = diceString.split('d');
-        if (parts.length !== 2) {
-            return interaction.reply({ content: 'Formato de dado inválido! Use o formato `XdY` (ex: `2d6` ou `d20`).', flags: MessageFlags.Ephemeral });
+        const parsed = parseDice(diceString);
+        if (parsed.error) {
+            return interaction.reply({ content: parsed.error, flags: MessageFlags.Ephemeral });
         }
 
-        const numberOfDice = parts[0] ? parseInt(parts[0]) : 1;
-        const numberOfSides = parseInt(parts[1]);
+        const rolls = Array.from({ length: parsed.count }, () => roll(parsed.sides));
+        const sum = rolls.reduce((acc, value) => acc + value, 0);
 
-        if (isNaN(numberOfDice) || isNaN(numberOfSides) || numberOfDice < 1 || numberOfSides < 2) {
-            return interaction.reply({ content: 'Formato de dado inválido! Verifique os números e use o formato `XdY`.', flags: MessageFlags.Ephemeral });
-        }
-        if (numberOfDice > 100) {
-            return interaction.reply({ content: 'Desculpe, só consigo rolar até 100 dados por vez.', flags: MessageFlags.Ephemeral });
-        }
-
-        let rolls = [];
-        let sum = 0;
-        for (let i = 0; i < numberOfDice; i++) {
-            const roll = Math.floor(Math.random() * numberOfSides) + 1;
-            rolls.push(roll);
-            sum += roll;
-        }
-
-        const finalResult = sum + modifier;
-        
         const embed = new EmbedBuilder()
-            .setColor('Random')
-            .setTitle(`Rolando ${diceString.toUpperCase()}`)
+            .setColor('#eccb38')
+            .setTitle(`Rolando ${parsed.count}D${parsed.sides}`)
             .setDescription(`**Resultados:** ${rolls.join(', ')}`)
             .addFields(
                 { name: 'Soma dos Dados', value: `🎲 ${sum}`, inline: true },
-                { name: 'Modificador', value: `⚖️ ${modifier > 0 ? `+${modifier}` : modifier}`, inline: true },
-                { name: 'Resultado Final:', value: `> ${finalResult}` }
+                { name: 'Modificador', value: `⚖️ ${formatModifier(modifier)}`, inline: true },
+                { name: 'Resultado Final:', value: `> ${sum + modifier}` }
             )
             .setTimestamp()
             .setFooter({ text: `Rolado por: ${interaction.user.username}` });

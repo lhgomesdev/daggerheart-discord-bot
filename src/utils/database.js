@@ -1,11 +1,9 @@
-// database.js
-
 const fs = require('node:fs');
 const path = require('node:path');
 
 const dbPath = path.join(__dirname, 'db.json');
 
-// Função para ler os dados do db.json
+
 function readData() {
     if (!fs.existsSync(dbPath)) {
         fs.writeFileSync(dbPath, JSON.stringify({}, null, 2));

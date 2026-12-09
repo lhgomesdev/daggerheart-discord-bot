@@ -1,5 +1,3 @@
-// index.js
-
 require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
@@ -8,7 +6,6 @@ const token = process.env.DISCORD_TOKEN;
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-// Carregador de Comandos
 client.commands = new Collection();
 const commandsPath = path.join(__dirname, 'src', 'commands');
 const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith('.js'));
@@ -18,7 +15,6 @@ for (const file of commandFiles) {
     client.commands.set(command.data.name, command);
 }
 
-// Carregador de Eventos
 const eventsPath = path.join(__dirname, 'src', 'events');
 const eventFiles = fs.readdirSync(eventsPath).filter(file => file.endsWith('.js'));
 for (const file of eventFiles) {
