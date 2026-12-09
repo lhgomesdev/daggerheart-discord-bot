@@ -1,6 +1,6 @@
 # Bot de Discord para Daggerheart 🗡️❤️
 
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=black)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?logo=javascript&logoColor=black) [![CI](https://github.com/lhgomesdev/daggerheart-discord-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/lhgomesdev/daggerheart-discord-bot/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-v20.x-339933?logo=node.js)
 ![discord.js](https://img.shields.io/badge/discord.js-v14-5865F2?logo=discord&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
